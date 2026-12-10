@@ -1,0 +1,3 @@
+<h1><%= h person["name"] %></h1>
+<p class="meta"><%= photos_count(photos.size) %> auf <a href="<%= h config.photos_base_url %>/">Fotos aus Schnackenburg</a></p>
+<%= render "_grid", photos: photos %>

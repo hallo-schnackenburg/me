@@ -1,0 +1,10 @@
+<h1>Schnackenburg</h1>
+<% if data.profiles.empty? -%>
+<p>Noch keine Profile.</p>
+<% else -%>
+<ul class="people">
+<% data.profiles.each do |person| -%>
+  <li><a href="/<%= h person["handle"] %>/"><%= h person["name"] %></a> <span class="meta"><%= photos_count(data.photos_of(person).size) %></span></li>
+<% end -%>
+</ul>
+<% end -%>
