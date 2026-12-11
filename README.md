@@ -20,7 +20,7 @@ Settings (environment variables):
 | `SITE_NAME`      | `Schnackenburg`                 | title |
 | `NOINDEX`        | –                               | `1`: not for search engines; the build workflow sets it for everything but the production data |
 
-What is shown: a person has a page only with `profile: true` and a `handle` (lowercase letters, digits, single hyphens). The pictures of a person are the objects of the type `object:image` with a `license` whose `origin.by` names them.
+What is shown: a person has a page only with `profile: true` and a `handle` (lowercase letters, digits, single hyphens). The pictures of a person are the objects of the type `object:image` in an album (`folder:album`) that the person made: `origin.by` names them, or, without that, they own the album or the folder it lies in (`owner`, e.g. their personal folder).
 
 The loading of albums and pictures is copied from `photos` (the links to the picture pages must be computed the same way); to be unified later.
 

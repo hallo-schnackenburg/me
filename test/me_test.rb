@@ -11,7 +11,7 @@ class MeTest < Minitest::Test
   def setup
     @dir = Dir.mktmpdir
     @out = Dir.mktmpdir
-    write("folders", FOLDER, "type" => "folder:collection", "of" => "object", "name" => "Lichterfest 2026")
+    write("folders", FOLDER, "type" => "folder:album", "of" => "object", "name" => "Lichterfest 2026")
     write("entities", ANNA, "type" => "person", "name" => "Anna Beispiel", "handle" => "anna", "profile" => true)
     write("entities", BERT, "type" => "person", "name" => "Bert Ohne", "handle" => "bert")
   end
@@ -46,15 +46,27 @@ class MeTest < Minitest::Test
     refute_includes files["index.html"], "Bert Ohne"
   end
 
-  def test_profile_shows_the_pictures_of_the_person_with_a_license_linking_to_photos
+  def test_profile_shows_the_pictures_of_the_person_linking_to_photos
     photo("01dddddddddddddddddddddd01", by: ANNA)
     photo("01dddddddddddddddddddddd02", by: ANNA, license: nil)
     photo("01dddddddddddddddddddddd03", by: BERT)
+    write("folders", "01fffffffffffffffffffffff0", "type" => "folder:collection", "of" => "object", "name" => "Archiv")
+    write("objects", "01dddddddddddddddddddddd04", "type" => "object:image", "title" => "Archivbild", "parent" => "01fffffffffffffffffffffff0",
+                                                  "origin" => { "by" => [ANNA] }, "files" => [{ "role" => "main", "path" => "files/04/original.jpg" }])
     page = build["anna/index.html"]
-    assert_includes page, "1 Foto auf"
+    assert_includes page, "2 Fotos auf"
     assert_includes page, 'href="https://fotos.schnackenburg.de/lichterfest-2026/bild-01/"'
-    refute_includes page, "files/02/original.jpg"
+    assert_includes page, "files/02/original.jpg"
     refute_includes page, "files/03/original.jpg"
+    refute_includes page, "files/04/original.jpg"
+  end
+
+  def test_the_pictures_of_an_album_in_the_personal_folder_belong_to_its_owner
+    write("folders", "01fffffffffffffffffffffff1", "type" => "folder:personal", "of" => "object", "name" => "Anna", "owner" => ANNA)
+    write("folders", "01fffffffffffffffffffffff2", "type" => "folder:album", "of" => "object", "name" => "Urlaub", "parent" => "01fffffffffffffffffffffff1")
+    write("objects", "01dddddddddddddddddddddd05", "type" => "object:image", "title" => "Strand", "parent" => "01fffffffffffffffffffffff2",
+                                                  "files" => [{ "role" => "main", "path" => "files/05/original.jpg" }])
+    assert_includes build["anna/index.html"], "files/05/original.jpg"
   end
 
   def test_a_handle_that_is_not_valid_gets_no_page
