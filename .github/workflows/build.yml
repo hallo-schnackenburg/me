@@ -61,9 +61,13 @@ jobs:
           FILES_BASE_URL: ${{ vars.FILES_BASE_URL }}
           BASE_URL: ${{ vars.BASE_URL || 'https://schnackenburg-me.pages.dev' }}
           PHOTOS_BASE_URL: ${{ vars.PHOTOS_BASE_URL || 'https://schnackenburg-photos.pages.dev' }}
+          ID_BASE_URL: ${{ vars.ID_BASE_URL }}
         run: |
           # Test deployments (everything but the production data) are not for search engines.
           if [ "${SOURCE#*/}" != database-production ]; then export NOINDEX=1; fi
+          if [ -z "$ID_BASE_URL" ]; then
+            if [ "${SOURCE#*/}" = database-production ]; then export ID_BASE_URL=https://id.schnackenburg.de; else export ID_BASE_URL=https://id.dev.schnackenburg.de; fi
+          fi
           bin/build
       - name: Publish
         id: deploy

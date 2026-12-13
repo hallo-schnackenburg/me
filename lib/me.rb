@@ -26,7 +26,7 @@ module Me
   HANDLE = /\A[a-z0-9]+(-[a-z0-9]+)*\z/
 
   class Config
-    attr_reader :data_dir, :out_dir, :base_url, :files_base_url, :photos_base_url, :site_name, :noindex
+    attr_reader :data_dir, :out_dir, :base_url, :files_base_url, :photos_base_url, :id_base_url, :site_name, :noindex
 
     def initialize(env = ENV)
       @data_dir = File.expand_path(env.fetch("CONTENTS_DIR", "../database/dev"), ROOT)
@@ -37,6 +37,8 @@ module Me
       @files_base_url = files.chomp("/")
       # The pictures are a service of their own.
       @photos_base_url = env.fetch("PHOTOS_BASE_URL", "https://fotos.schnackenburg.de").chomp("/")
+      # The sign-in service: where the header sends people to sign in, and where the pages ask who is signed in.
+      @id_base_url = env.fetch("ID_BASE_URL", "https://id.schnackenburg.de").chomp("/")
       @site_name      = env.fetch("SITE_NAME", "Schnackenburg")
       @noindex      = env["NOINDEX"] == "1" # test deployments: not for search engines
     end

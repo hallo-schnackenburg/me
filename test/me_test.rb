@@ -73,4 +73,11 @@ class MeTest < Minitest::Test
     write("entities", "01eeeeeeeeeeeeeeeeeeeeeeee", "type" => "person", "name" => "Böse", "handle" => "../x", "profile" => true)
     refute(build.keys.any? { |k| k.include?("..") })
   end
+
+  def test_every_page_has_the_sign_in_link_and_the_script_that_replaces_it
+    index = build["index.html"]
+    assert_includes index, '<nav class="account" data-id="https://id.schnackenburg.de" data-photos="'
+    assert_match(%r{<script defer src="/assets/account\.js\?v=\d+"></script>}, index)
+  end
 end
+

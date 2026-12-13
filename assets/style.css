@@ -23,7 +23,7 @@ img { max-width: 100%; height: auto; display: block; }
 .meta a { color: inherit; }
 
 .site-header { border-bottom: 1px solid var(--line); }
-.site-header .wrap { padding-top: 0.9rem; padding-bottom: 0.9rem; }
+.site-header .wrap { padding-top: 0.9rem; padding-bottom: 0.9rem; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
 .site-name { font: 600 1.15rem var(--font-head); color: var(--text); text-decoration: none; }
 
 main { padding-top: 1rem; padding-bottom: 3rem; }
@@ -47,3 +47,6 @@ main { padding-top: 1rem; padding-bottom: 3rem; }
 
 .people { list-style: none; margin: 1.5rem 0; padding: 0; }
 .people li { padding: 0.35rem 0; }
+
+.account { display: flex; gap: 1rem; align-items: baseline; font-size: 0.95rem; }
+.account button { font: inherit; padding: 0; border: 0; background: none; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 0.15em; }
