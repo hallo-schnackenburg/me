@@ -69,6 +69,16 @@ class MeTest < Minitest::Test
     assert_includes build["anna/index.html"], "files/05/original.jpg"
   end
 
+  def test_the_pictures_a_person_uploaded_are_theirs_unless_a_credit_names_somebody_else
+    write("objects", "01dddddddddddddddddddddd06", "type" => "object:image", "title" => "Hochgeladen", "parent" => FOLDER, "owner" => ANNA, "tags" => ["_upload"],
+                                                  "files" => [{ "role" => "main", "path" => "files/06/original.jpg" }])
+    write("objects", "01dddddddddddddddddddddd07", "type" => "object:image", "title" => "Mit Credit", "parent" => FOLDER, "owner" => ANNA, "tags" => ["_upload"], "credit" => "Foto: Jemand",
+                                                  "files" => [{ "role" => "main", "path" => "files/07/original.jpg" }])
+    page = build["anna/index.html"]
+    assert_includes page, "files/06/original.jpg"
+    refute_includes page, "files/07/original.jpg"
+  end
+
   def test_a_handle_that_is_not_valid_gets_no_page
     write("entities", "01eeeeeeeeeeeeeeeeeeeeeeee", "type" => "person", "name" => "Böse", "handle" => "../x", "profile" => true)
     refute(build.keys.any? { |k| k.include?("..") })

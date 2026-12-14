@@ -1,14 +1,14 @@
 # Builds the profile site (ich.schnackenburg.de/<handle>) from the data of a data repository and publishes it on Cloudflare Pages (project
-# schnackenburg-me). Started by the job `artifacts` of the data repository when its index changed (the editor's consumers.yaml), for a pull
+# schnackenburg-me; schnackenburg-me-dev, ... for the other environments). Started by the job `artifacts` of the data repository when its index changed (the editor's consumers.yaml), for a pull
 # request by its job `previews`, or by hand.
 #
-#   source  the data repository (owner/name); the production repository gives the main branch of the project, any other one its own branch
-#           (database-dev: `dev`, database-staging: `staging`)
+#   source  the data repository (owner/name); every one has its own Pages project (production: schnackenburg-me, database-dev:
+#           schnackenburg-me-dev, ...), whose main branch is the site (a custom domain can only point to that)
 #   ref     `main`: the data of the main branch; `pr/<number>`: the data of the pull request, the address of its deployment is then put into a
 #           comment of the pull request
 #
 # Needs the secrets CLOUDFLARE_API_TOKEN (Cloudflare Pages: Edit) and CLOUDFLARE_ACCOUNT_ID, and the variable FILES_BASE_URL (the public address of the
-# object storage, https://<bucket>.<endpoint host>); optionally the variables BASE_URL (the address of the site) and PHOTOS_BASE_URL (the address of the photo site).
+# object storage, https://<bucket>.<endpoint host>); optionally the variables BASE_URL (the address of the site) and PHOTOS_BASE_URL (the address of the photo site); without them the addresses follow the environment (ich./fotos. + schnackenburg.de for production, + dev.schnackenburg.de for database-dev).
 
 name: build
 
@@ -59,12 +59,17 @@ jobs:
         env:
           CONTENTS_DIR: ${{ runner.temp }}/data
           FILES_BASE_URL: ${{ vars.FILES_BASE_URL }}
-          BASE_URL: ${{ vars.BASE_URL || 'https://schnackenburg-me.pages.dev' }}
-          PHOTOS_BASE_URL: ${{ vars.PHOTOS_BASE_URL || 'https://schnackenburg-photos.pages.dev' }}
+          BASE_URL: ${{ vars.BASE_URL }}
+          PHOTOS_BASE_URL: ${{ vars.PHOTOS_BASE_URL }}
           ID_BASE_URL: ${{ vars.ID_BASE_URL }}
         run: |
           # Test deployments (everything but the production data) are not for search engines.
           if [ "${SOURCE#*/}" != database-production ]; then export NOINDEX=1; fi
+          # The addresses of the sites of this environment, unless a variable of the repository says otherwise: fotos.schnackenburg.de and
+          # ich.schnackenburg.de for production, fotos.dev.schnackenburg.de and ich.dev.schnackenburg.de for database-dev, and so on.
+          env="${SOURCE#*/}"; env="${env#database-}"
+          if [ "$env" = production ]; then domain=schnackenburg.de; else domain="$env.schnackenburg.de"; fi
+          export BASE_URL="${BASE_URL:-https://ich.$domain}" PHOTOS_BASE_URL="${PHOTOS_BASE_URL:-https://fotos.$domain}"
           if [ -z "$ID_BASE_URL" ]; then
             if [ "${SOURCE#*/}" = database-production ]; then export ID_BASE_URL=https://id.schnackenburg.de; else export ID_BASE_URL=https://id.dev.schnackenburg.de; fi
           fi
@@ -81,12 +86,10 @@ jobs:
           fi
           name="${SOURCE#*/}"        # database-production, database-staging, database-dev
           env="${name#database-}"    # production, staging, dev
-          if [ "$REF" = main ]; then
-            if [ "$env" = production ]; then branch=main; else branch="$env"; fi
-          else
-            branch="pr-${REF#pr/}-$env"
-          fi
-          npx --yes wrangler@4 pages deploy _site --project-name schnackenburg-me --branch "$branch" --commit-dirty=true | tee "$RUNNER_TEMP/deploy.log"
+          project=schnackenburg-me
+          [ "$env" = production ] || project="schnackenburg-me-$env"
+          if [ "$REF" = main ]; then branch=main; else branch="pr-${REF#pr/}"; fi
+          npx --yes wrangler@4 pages deploy _site --project-name "$project" --branch "$branch" --commit-dirty=true | tee "$RUNNER_TEMP/deploy.log"
           # The address of the deployment of this branch (the same for every push); the one of this deployment if the log names no alias.
           urls=$(grep -o 'https://[A-Za-z0-9.-]*\.pages\.dev' "$RUNNER_TEMP/deploy.log" | sort -u)
           alias=$(grep -i 'alias' "$RUNNER_TEMP/deploy.log" | grep -o 'https://[A-Za-z0-9.-]*\.pages\.dev' | head -n 1)

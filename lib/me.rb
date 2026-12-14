@@ -7,7 +7,7 @@ require "set"
 require "yaml"
 
 # The public profiles of the people of Schnackenburg (ich.schnackenburg.de/<handle>): who they are and the pictures they made. Only a person
-# with `profile: true` and a `handle` has a page, only pictures in albums are shown, made by the person (`origin.by`, else the owner of the album or of the folder it lies in). The loading of albums and pictures is the same as in
+# with `profile: true` and a `handle` has a page, only pictures in albums are shown, made by the person (`origin.by`, else the `owner` of an uploaded picture, else the owner of the album or of the folder it lies in). The loading of albums and pictures is the same as in
 # `photos` (copied, to be unified later); the pictures link to the pages of `photos`.
 module Me
   ROOT = File.expand_path("..", __dir__)
@@ -90,10 +90,14 @@ module Me
       "#{config.files_base_url}/#{path || file["path"]}"
     end
 
-    # Who made the picture: the people and organizations of `origin.by`, else the owner of the album or of the folder it lies in.
+    # Who made the picture: the people and organizations of `origin.by`, else the owner of an uploaded picture, else the owner of the album or of the folder it lies in.
     def makers(photo)
       by = Array(photo.dig("origin", "by")).filter_map { |id| self[id] }
       return by if by.any?
+      # The owner of an uploaded picture is only named when nobody wrote a credit line (the credit says who really took the picture); the owner
+      # of another picture may be a lender, and no maker.
+      holder = self[photo["owner"]] if photo["owner"] && photo["credit"].to_s.empty? && Array(photo["tags"]).include?("_upload")
+      return [holder] if holder
       owner = owner_of(photo["album"] ? photo["album"].folder : album_of(photo))
       owner ? [owner] : []
     end
