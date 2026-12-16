@@ -7,10 +7,20 @@ require "set"
 require "yaml"
 
 # The public profiles of the people of Schnackenburg (ich.schnackenburg.de/<handle>): who they are and the pictures they made. Only a person
-# with `profile: true` and a `handle` has a page, only pictures in albums are shown, made by the person (`origin.by`, else the `owner` of an uploaded picture, else the owner of the album or of the folder it lies in). The loading of albums and pictures is the same as in
+# with `profile: true` and a `handle` has a page, only pictures in albums are shown, made by the person (`origin.by`, else the `owner` of an uploaded picture). The loading of albums and pictures is the same as in
 # `photos` (copied, to be unified later); the pictures link to the pages of `photos`.
 module Me
   ROOT = File.expand_path("..", __dir__)
+
+  # Reads NAME=value lines of `.env` in the project folder into ENV (for bin/build and bin/serve). What is set in the environment already stays.
+  def self.load_env_file(path = File.join(ROOT, ".env"))
+    return unless File.file?(path)
+    File.readlines(path, chomp: true).each do |line|
+      name, value = line.strip.sub(/\Aexport\s+/, "").split("=", 2)
+      next if name.nil? || name.start_with?("#") || value.nil?
+      ENV[name] ||= value.strip.sub(/\A(["'])(.*)\1\z/, '\2')
+    end
+  end
 
   MONTHS = %w[Januar Februar März April Mai Juni Juli August September Oktober November Dezember].freeze
 
@@ -90,7 +100,7 @@ module Me
       "#{config.files_base_url}/#{path || file["path"]}"
     end
 
-    # Who made the picture: the people and organizations of `origin.by`, else the owner of an uploaded picture, else the owner of the album or of the folder it lies in.
+    # Who made the picture: the people and organizations of `origin.by`, else the owner of an uploaded picture.
     def makers(photo)
       by = Array(photo.dig("origin", "by")).filter_map { |id| self[id] }
       return by if by.any?
@@ -98,18 +108,7 @@ module Me
       # of another picture may be a lender, and no maker.
       holder = self[photo["owner"]] if photo["owner"] && photo["credit"].to_s.empty? && Array(photo["tags"]).include?("_upload")
       return [holder] if holder
-      owner = owner_of(photo["album"] ? photo["album"].folder : album_of(photo))
-      owner ? [owner] : []
-    end
-
-    # The owner of a folder, or of the nearest folder above it that has one.
-    def owner_of(folder)
-      seen = Set.new
-      while folder && seen.add?(folder["id"])
-        owner = self[folder["owner"]] if folder["owner"]
-        return owner if owner
-        folder = self[folder["parent"]]
-      end
+      []
     end
 
     # The people with a public profile, by name.

@@ -6,6 +6,8 @@ require "rbconfig"
 require "webrick"
 require_relative "../lib/me"
 
+Me.load_env_file
+
 
 config = Me::Config.new
 port   = Integer(ENV.fetch("PORT", 4002))

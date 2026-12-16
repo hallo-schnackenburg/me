@@ -61,14 +61,6 @@ class MeTest < Minitest::Test
     refute_includes page, "files/04/original.jpg"
   end
 
-  def test_the_pictures_of_an_album_in_the_personal_folder_belong_to_its_owner
-    write("folders", "01fffffffffffffffffffffff1", "type" => "folder:personal", "of" => "object", "name" => "Anna", "owner" => ANNA)
-    write("folders", "01fffffffffffffffffffffff2", "type" => "folder:album", "of" => "object", "name" => "Urlaub", "parent" => "01fffffffffffffffffffffff1")
-    write("objects", "01dddddddddddddddddddddd05", "type" => "object:image", "title" => "Strand", "parent" => "01fffffffffffffffffffffff2",
-                                                  "files" => [{ "role" => "main", "path" => "files/05/original.jpg" }])
-    assert_includes build["anna/index.html"], "files/05/original.jpg"
-  end
-
   def test_the_pictures_a_person_uploaded_are_theirs_unless_a_credit_names_somebody_else
     write("objects", "01dddddddddddddddddddddd06", "type" => "object:image", "title" => "Hochgeladen", "parent" => FOLDER, "owner" => ANNA, "tags" => ["_upload"],
                                                   "files" => [{ "role" => "main", "path" => "files/06/original.jpg" }])
