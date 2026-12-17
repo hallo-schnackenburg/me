@@ -81,5 +81,15 @@ class MeTest < Minitest::Test
     assert_includes index, '<nav class="account" data-id="https://id.schnackenburg.de" data-photos="'
     assert_match(%r{<script defer src="/assets/account\.js\?v=\d+"></script>}, index)
   end
+  def test_favicon_is_green_and_grey_for_test_deployments
+    { nil => "me.svg", "1" => "me-dev.svg" }.each do |flag, icon|
+      config = Me::Config.new("CONTENTS_DIR" => @dir, "FILES_BASE_URL" => "https://files.example.de", "NOINDEX" => flag)
+      config.instance_variable_set(:@out_dir, @out)
+      capture_io { Me::Builder.new(config).call }
+      assert_match %r{<link rel="icon" type="image/svg\+xml" href="/assets/shared/icons/#{Regexp.escape(icon)}\?v=\d+">}, File.read(File.join(@out, "index.html"))
+    end
+    %w[me.svg me.png me-dev.svg me-dev.png].each { |f| assert File.exist?(File.join(Me::ROOT, "assets", "shared", "icons", f)), f }
+  end
+
 end
 
