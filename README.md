@@ -17,7 +17,7 @@ Settings (environment variables):
 | `FILES_BASE_URL` | – (required)                    | public base URL of the object storage, `https://<bucket>.<endpoint host>` |
 | `BASE_URL`       | `https://ich.schnackenburg.de`   | canonical URLs, sitemap |
 | `PHOTOS_BASE_URL` | `https://fotos.schnackenburg.de` | where the pictures live; every picture links to its page there |
-| `SITE_NAME`      | `Schnackenburg`                 | title |
+| `SITE_NAME`      | `Schnackenburg Profile`         | title |
 | `NOINDEX`        | –                               | `1`: not for search engines; the build workflow sets it for everything but the production data |
 
 What is shown: a person has a page only with `profile: true` and a `handle` (lowercase letters, digits, single hyphens). The pictures of a person are the objects of the type `object:image` in an album (`folder:album`) that the person made: `origin.by` names them, or, without that, they are the `owner` of a picture that came in through an upload link (no `credit` set).

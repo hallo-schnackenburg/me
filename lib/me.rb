@@ -49,7 +49,7 @@ module Me
       @photos_base_url = env.fetch("PHOTOS_BASE_URL", "https://fotos.schnackenburg.de").chomp("/")
       # The sign-in service: where the header sends people to sign in, and where the pages ask who is signed in.
       @id_base_url = env.fetch("ID_BASE_URL", "https://id.schnackenburg.de").chomp("/")
-      @site_name      = env.fetch("SITE_NAME", "Schnackenburg")
+      @site_name      = env.fetch("SITE_NAME", "Schnackenburg Profile")
       @noindex      = env["NOINDEX"] == "1" # test deployments: not for search engines
     end
   end
@@ -236,10 +236,10 @@ module Me
       page("/", "index", title: nil, description: "Die Menschen von Schnackenburg und ihre Fotos.")
       @data.profiles.each do |person|
         photos = @data.photos_of(person)
-        page("/#{person["handle"]}/", "profile", title: person["name"], person: person, photos: photos,
+        page("/#{person["handle"]}/", "profile", title: person["name"], back: ["/", "Alle Profile"], person: person, photos: photos,
              description: "#{person["name"]}: #{photos.size == 1 ? "1 Foto" : "#{photos.size} Fotos"} aus Schnackenburg.", image: photos.first && @data.image_url(photos.first))
       end
-      page("/404.html", "not_found", title: "Seite nicht gefunden", file: "404.html", sitemap: false)
+      page("/404.html", "not_found", title: "Seite nicht gefunden", back: ["/", "Alle Profile"], file: "404.html", sitemap: false)
 
       write("sitemap.xml", sitemap)
       write("robots.txt", @config.noindex ? "User-agent: *\nDisallow: /\n" : "User-agent: *\nAllow: /\nSitemap: #{@config.base_url}/sitemap.xml\n")
@@ -253,8 +253,8 @@ module Me
 
     private
 
-    def page(url, template, title:, description: nil, image: nil, file: nil, sitemap: true, **locals)
-      meta = { url: url, title: title, description: description, image: image, template: template }
+    def page(url, template, title:, description: nil, image: nil, file: nil, sitemap: true, back: nil, **locals)
+      meta = { url: url, title: title, description: description, image: image, template: template, back: back }
       view = View.new(@data, meta)
       body = view.render(template, locals)
       html = view.render("layout", body: body)
