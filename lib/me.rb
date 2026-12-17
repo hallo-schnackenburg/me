@@ -65,7 +65,7 @@ module Me
   end
 
   Album = Struct.new(:id, :name, :slug, :photos, :folder, keyword_init: true) do
-    def url = "/#{slug}/"
+    def url = "/album/#{slug}/"
     def cover = photos.first
     def date = photos.map { |p| p["date"].to_s }.max.to_s
   end
@@ -161,7 +161,7 @@ module Me
           slug = "#{slug}-#{photo["id"][-6..]}" if taken.include?(slug)
           taken << slug
           photo["album"] = album
-          photo["url"]   = "/#{album.slug}/#{slug}/"
+          photo["url"]   = "#{album.url}#{slug}/"
         end
       end
     end

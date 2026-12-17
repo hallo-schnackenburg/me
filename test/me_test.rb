@@ -55,7 +55,7 @@ class MeTest < Minitest::Test
                                                   "origin" => { "by" => [ANNA] }, "files" => [{ "role" => "main", "path" => "files/04/original.jpg" }])
     page = build["anna/index.html"]
     assert_includes page, "2 Fotos auf"
-    assert_includes page, 'href="https://fotos.schnackenburg.de/lichterfest-2026/bild-01/"'
+    assert_includes page, 'href="https://fotos.schnackenburg.de/album/lichterfest-2026/bild-01/"'
     assert_includes page, "files/02/original.jpg"
     refute_includes page, "files/03/original.jpg"
     refute_includes page, "files/04/original.jpg"
