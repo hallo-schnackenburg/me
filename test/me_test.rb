@@ -31,11 +31,15 @@ class MeTest < Minitest::Test
                            "files" => [{ "role" => "main", "path" => "files/#{id[-2..]}/original.jpg" }] }.merge(license ? { "license" => license } : {}))
   end
 
-  def build
-    config = Me::Config.new("CONTENTS_DIR" => @dir, "FILES_BASE_URL" => "https://files.example.de")
+  def build(extra = {})
+    config = Me::Config.new({ "CONTENTS_DIR" => @dir, "FILES_BASE_URL" => "https://files.example.de" }.merge(extra))
     config.instance_variable_set(:@out_dir, @out)
     capture_io { Me::Builder.new(config).call }
     Dir[File.join(@out, "**", "*")].select { |f| File.file?(f) }.to_h { |f| [f.delete_prefix("#{@out}/"), File.read(f)] }
+  end
+
+  def test_the_pages_of_test_environments_say_when_they_were_built
+    assert_match(/Gebaut am \d\d\.\d\d\.\d{4}, \d\d:\d\d · Code \w+ · Daten \w+/, build("NOINDEX" => "1")["index.html"])
   end
 
   def test_only_people_with_a_profile_have_a_page
@@ -44,6 +48,7 @@ class MeTest < Minitest::Test
     refute files.key?("bert/index.html")
     assert_includes files["index.html"], "Anna Beispiel"
     refute_includes files["index.html"], "Bert Ohne"
+    refute_includes files["index.html"], "build-toggle"
   end
 
   def test_profile_shows_the_pictures_of_the_person_linking_to_photos

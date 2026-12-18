@@ -4,6 +4,7 @@ require "erb"
 require "fileutils"
 require "json"
 require "set"
+require "shellwords"
 require "yaml"
 
 # The public profiles of the people of Schnackenburg (ich.schnackenburg.de/<handle>): who they are and the pictures they made. Only a person
@@ -190,6 +191,15 @@ module Me
     end
 
     def h(text) = CGI.escapeHTML(text.to_s)
+
+    # The note under every page: when it was built, from which code and which data (as far as git knows them).
+    def build_stamp
+      @@build_stamp ||= begin
+        commit = ->(dir) { `git -C #{dir.to_s.shellescape} rev-parse --short=7 HEAD 2>/dev/null`.strip.then { |c| c.empty? ? nil : c } }
+        ENV["TZ"] ||= "Europe/Berlin"
+        ["Gebaut am #{Time.now.strftime("%d.%m.%Y, %H:%M")}", "Code #{commit.(ROOT) || "unbekannt"}", "Daten #{commit.(config.data_dir) || "unbekannt"}"].join(" · ")
+      end
+    end
 
     # "2020", "2026-12", "2026-12-06" (the dates of the data are EDTF) as "2020", "Dezember 2026", "6. Dezember 2026".
     def date_de(text)
