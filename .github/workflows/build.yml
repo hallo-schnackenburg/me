@@ -84,8 +84,8 @@ jobs:
             echo "::error::The secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are missing in this repository."
             exit 1
           fi
-          name="${SOURCE#*/}"        # database-production, database-staging, database-dev
-          env="${name#database-}"    # production, staging, dev
+          name="${SOURCE#*/}"        # database-production, database-dev
+          env="${name#database-}"    # production, dev
           project=schnackenburg-me
           [ "$env" = production ] || project="schnackenburg-me-$env"
           if [ "$REF" = main ]; then branch=main; else branch="pr-${REF#pr/}"; fi
